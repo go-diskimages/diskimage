@@ -41,6 +41,8 @@ func execDispatch(cmd *cobra.Command, argv []string, file, filesystemArg string,
 		return handleNtfs(cmd, argv, file, partIndex)
 	case "xfs":
 		return handleXfs(cmd, argv, file, partIndex)
+	case "apfs":
+		return handleApfs(cmd, argv, file)
 	case "btrfs":
 		return handleBtrfs(cmd, argv, file, partIndex)
 	case "ext4":

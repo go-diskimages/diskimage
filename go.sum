@@ -49,6 +49,8 @@ github.com/go-filesystems/xfs v0.4.0 h1:2B5/4OD16mJxdyW+2C6T1FZH6PZuPvL2N4+j+WPT
 github.com/go-filesystems/xfs v0.4.0/go.mod h1:gb3LDM9taZqWjV7rPKbRBQesM28aR0NdzY5B4Pa71pE=
 github.com/go-filesystems/zfs v0.4.0 h1:jYELIw9hPKCCA4qIrskhuGDsgka1i8X2tmDkQrz/0VI=
 github.com/go-filesystems/zfs v0.4.0/go.mod h1:nw3tDOGuaNx+b2B5h7Ej3yNcMnOLjaFfJCSVWE+y000=
+github.com/go-hamadryad/hamadryad v0.7.0 h1:lJAhwrGCBNxxg9+4O1niSNj0NUrETzmFXRSNHlGXgns=
+github.com/go-hamadryad/hamadryad v0.7.0/go.mod h1:FkgUwFwWMpFbXM/ddrqUSHN+T59F9Y3/0neSiE0tE00=
 github.com/go-tpm2/common v0.1.0 h1:VVxswlksVMyCKE9Ra0k1m8l22YSmCk2je8KGiwtY9bs=
 github.com/go-tpm2/common v0.1.0/go.mod h1:YAn0c2kmze7OPO4Myn9FaEk/c+EayBap0dj7rnROcHs=
 github.com/go-tpm2/efitcg2 v0.4.0 h1:xDHhOX0ZWxUpyiQ+RWDgVc4vleufwMFaVAxtg2oBNJk=

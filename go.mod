@@ -1,6 +1,6 @@
 module github.com/go-diskimages/diskimage
 
-go 1.27.1
+go 1.27.4
 
 require (
 	github.com/anchore/go-lzo v0.1.1 // indirect
@@ -39,6 +39,7 @@ require (
 	github.com/go-filesystems/uefi v0.4.0
 	github.com/go-filesystems/xfs v0.4.0
 	github.com/go-filesystems/zfs v0.4.0
+	github.com/go-hamadryad/hamadryad v0.7.0
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/crypto v0.58.0
 )

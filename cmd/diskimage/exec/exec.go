@@ -13,7 +13,7 @@ The entire command (with all its arguments) must be passed as one quoted
 string so that the command's own arguments are not confused with diskimage
 flags such as --file or --filesystem.
 
-  Supported commands: ls, cat, uefi, zpool, zfs, ntfs, xfs, btrfs, ext4, fat32, exfat, part, df, du
+  Supported commands: ls, cat, uefi, zpool, zfs, ntfs, xfs, apfs, btrfs, ext4, fat32, exfat, part, df, du
 
 Examples:
   diskimage exec "ls"                          --file disk.img
@@ -31,6 +31,11 @@ Examples:
   diskimage exec "fat32 label"                 --file disk.img
   diskimage exec "ntfs label set WinDrive"     --file disk.img
   diskimage exec "exfat label set USBSTICK"    --file disk.img
+  diskimage exec "apfs salvage report --json"  --file damaged.img
+  diskimage exec "apfs salvage export --path /Users/me --to out --exclude Caches" --file damaged.img
+
+apfs salvage reads a damaged APFS image strictly read-only (raw, QCOW2 or
+uncompressed DMG). Paths and patterns cannot contain spaces.
 `,
 		Args: cobra.ExactArgs(1),
 		RunE: execRunE,
