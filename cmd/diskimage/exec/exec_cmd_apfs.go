@@ -142,9 +142,9 @@ func handleApfs(cmd *cobra.Command, argv []string, file string) error {
 //
 // The returned close function releases the image; the caller also closes the
 // Salvage.
-func apfsSalvageOpen(file string) (*apfs.Salvage, func() error, error) {
+func apfsSalvageOpen(file string) (apfsSalvager, func() error, error) {
 	if !image_qcow2.IsQCOW2File(file) && !disk_dmg.IsUDIF(file) {
-		f, err := os.Open(file)
+		f, err := apfsOpenRaw(file)
 		if err != nil {
 			return nil, nil, fmt.Errorf("apfs salvage: %w", err)
 		}
@@ -153,18 +153,18 @@ func apfsSalvageOpen(file string) (*apfs.Salvage, func() error, error) {
 			f.Close()
 			return nil, nil, fmt.Errorf("apfs salvage: %w", err)
 		}
-		s, err := apfs.OpenSalvageDevice(f, fi.Size())
+		s, err := apfsOpenSalvage(f, fi.Size())
 		if err != nil {
 			f.Close()
 			return nil, nil, err
 		}
 		return s, f.Close, nil
 	}
-	dev, err := diskimage.OpenBlockDevice(file)
+	dev, err := apfsOpenDevice(file)
 	if err != nil {
 		return nil, nil, err
 	}
-	s, err := apfs.OpenSalvageDevice(dev, dev.Size())
+	s, err := apfsOpenSalvage(dev, dev.Size())
 	if err != nil {
 		dev.Close()
 		return nil, nil, err
@@ -172,9 +172,48 @@ func apfsSalvageOpen(file string) (*apfs.Salvage, func() error, error) {
 	return s, dev.Close, nil
 }
 
+// apfsSalvager is the part of *apfs.Salvage the commands use.
+type apfsSalvager interface {
+	Close() error
+	Checkpoints() []*apfs.SalvageCheckpoint
+	Checkpoint(xid uint64) *apfs.SalvageCheckpoint
+	DefaultCheckpoint(volSel string) *apfs.SalvageCheckpoint
+	Scan(cp *apfs.SalvageCheckpoint, vol *apfs.SalvageVolume) (*apfs.ScanReport, error)
+	ExportWith(cp *apfs.SalvageCheckpoint, vol *apfs.SalvageVolume, srcPath, dest string, opts apfs.ExportOptions) (*apfs.ExportResult, error)
+}
+
+// apfsRawFile is a raw image opened for reading.
+type apfsRawFile interface {
+	io.ReaderAt
+	Stat() (os.FileInfo, error)
+	Close() error
+}
+
+// apfsDevice is a QCOW2 or DMG block device.
+type apfsDevice interface {
+	io.ReaderAt
+	Size() int64
+	Close() error
+}
+
+// Unexported seams, defaulted to the real calls; tests substitute failing
+// fakes to reach the error paths.
+var (
+	apfsOpenRaw     = func(name string) (apfsRawFile, error) { return os.Open(name) }
+	apfsOpenDevice  = func(name string) (apfsDevice, error) { return diskimage.OpenBlockDevice(name) }
+	apfsOpenSalvage = func(r io.ReaderAt, size int64) (apfsSalvager, error) {
+		s, err := apfs.OpenSalvageDevice(r, size)
+		if err != nil {
+			return nil, err
+		}
+		return s, nil
+	}
+	apfsWriteFile = os.WriteFile
+)
+
 // apfsPick selects the checkpoint and volume to walk. It is a variable so a
 // test can hand report and export a volume that cannot be read.
-var apfsPick = func(s *apfs.Salvage, o ApfsSalvageOptions) (*apfs.SalvageCheckpoint, *apfs.SalvageVolume, error) {
+var apfsPick = func(s apfsSalvager, o ApfsSalvageOptions) (*apfs.SalvageCheckpoint, *apfs.SalvageVolume, error) {
 	var cp *apfs.SalvageCheckpoint
 	if o.HaveXID {
 		cp = s.Checkpoint(o.XID)
@@ -319,7 +358,7 @@ func ApfsSalvageExportOnImage(file string, o ApfsSalvageOptions, out io.Writer) 
 		res.Files, res.Dirs, res.Symlinks, res.Bytes, len(res.Missing), res.Excluded)
 	if len(res.Missing) > 0 {
 		mf := filepath.Join(o.To, "missing-files.txt")
-		if err := os.WriteFile(mf, []byte(strings.Join(res.Missing, "\n")+"\n"), 0o644); err != nil {
+		if err := apfsWriteFile(mf, []byte(strings.Join(res.Missing, "\n")+"\n"), 0o644); err != nil {
 			return err
 		}
 		fmt.Fprintln(out, "missing files list:", mf)
